@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume & Cover Letter Generator</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #242838;
+      --border:    #2e3347;
+      --accent:    #6c63ff;
+      --accent2:   #a78bfa;
+      --accent-glow: rgba(108, 99, 255, 0.25);
+      --text:      #e8eaf6;
+      --text-muted:#8892b0;
+      --success:   #10b981;
+      --error:     #f87171;
+      --warning:   #fbbf24;
+      --radius:    12px;
+      --radius-lg: 18px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────── */
+    .main-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── Form Panel ───────────────────────────────────────────────── */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 88px;
+    }
+
+    .form-panel h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-panel h2 span.icon {
+      font-size: 1.1rem;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent2);
+      margin-bottom: 12px;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label:first-of-type { margin-top: 0; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    label .req { color: var(--accent); margin-left: 2px; }
+
+    input, textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 10px 13px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      resize: vertical;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #4a5270;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea { min-height: 100px; }
+    textarea.tall { min-height: 130px; }
+
+    /* ── Action Buttons ───────────────────────────────────────────── */
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .btn-primary:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(108, 99, 255, 0.45);
+    }
+
+    .btn-primary:not(:disabled):active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:not(:disabled):hover {
+      background: var(--border);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-full:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    /* ── Spinner ──────────────────────────────────────────────────── */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading .spinner { display: block; }
+    .loading .btn-label { display: none; }
+
+    /* ── Output Panel ─────────────────────────────────────────────── */
+    .output-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── Tabs ─────────────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      overflow: hidden;
+      border-bottom: none;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 20px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; right: 50%;
+      height: 2px;
+      background: var(--accent);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .tab-btn.active::after {
+      left: 0; right: 0;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .tab-badge {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .badge-resume {
+      background: rgba(108, 99, 255, 0.2);
+      color: var(--accent2);
+    }
+
+    .badge-cover {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    /* ── Output Content ───────────────────────────────────────────── */
+    .output-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      min-height: 500px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── Empty State ──────────────────────────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 40px;
+      text-align: center;
+      color: var(--text-muted);
+      min-height: 500px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 3.5rem;
+      margin-bottom: 18px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      max-width: 320px;
+      line-height: 1.7;
+    }
+
+    /* ── Loading State ────────────────────────────────────────────── */
+    .loading-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 40px;
+      text-align: center;
+      min-height: 500px;
+    }
+
+    .loading-state.visible { display: flex; }
+
+    .loading-animation {
+      position: relative;
+      width: 64px; height: 64px;
+      margin-bottom: 24px;
+    }
+
+    .loading-ring {
+      position: absolute;
+      inset: 0;
+      border: 3px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-ring:nth-child(1) {
+      border-top-color: var(--accent);
+    }
+
+    .loading-ring:nth-child(2) {
+      border-right-color: var(--accent2);
+      animation-duration: 1.3s;
+      inset: 8px;
+    }
+
+    .loading-ring:nth-child(3) {
+      border-bottom-color: var(--success);
+      animation-duration: 1.7s;
+      inset: 16px;
+    }
+
+    .loading-state h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .loading-state p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Markdown Output ──────────────────────────────────────────── */
+    .result-area {
+      display: none;
+    }
+
+    .result-area.visible { display: block; }
+
+    .result-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      border-radius: 0;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-badge.resume {
+      background: rgba(108, 99, 255, 0.2);
+      color: var(--accent2);
+    }
+
+    .result-badge.cover {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .cache-indicator {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cache-indicator.hit { color: var(--success); }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-icon:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-icon.copied {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* ── Rendered Markdown ────────────────────────────────────────── */
+    .markdown-body {
+      padding: 28px 32px;
+      line-height: 1.75;
+      font-size: 0.9rem;
+    }
+
+    .markdown-body h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .markdown-body h2 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent2);
+      margin-top: 26px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .markdown-body h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 16px;
+      margin-bottom: 4px;
+    }
+
+    .markdown-body p {
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .markdown-body ul, .markdown-body ol {
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+
+    .markdown-body li {
+      color: var(--text);
+      margin-bottom: 5px;
+      padding-left: 4px;
+    }
+
+    .markdown-body li::marker {
+      color: var(--accent2);
+    }
+
+    .markdown-body strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .markdown-body em {
+      color: var(--text-muted);
+    }
+
+    .markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    .markdown-body code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--accent2);
+    }
+
+    /* ── Error State ──────────────────────────────────────────────── */
+    .error-state {
+      display: none;
+      padding: 28px 32px;
+    }
+
+    .error-state.visible { display: block; }
+
+    .error-box {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .error-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    .error-box h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--error);
+      margin-bottom: 4px;
+    }
+
+    .error-box p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Toast ────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success { border-color: var(--success); }
+    .toast.error   { border-color: var(--error); }
+
+    /* ── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .main-wrapper {
+        grid-template-columns: 1fr;
+        padding: 20px 16px;
+      }
+
+      .form-panel {
+        position: static;
+      }
+
+      .btn-group {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-full {
+        grid-column: 1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .markdown-body {
+        padding: 20px 18px;
+      }
+    }
+
+    /* ── Scrollbar ────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: #3e4460; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">✨</div>
+      <div>
+        <h1>Resume &amp; Cover Letter Generator</h1>
+        <p>Powered by Claude AI — tailored documents in seconds</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────────────── -->
+  <div class="main-wrapper">
+
+    <!-- ── Form Panel ─────────────────────────────────────────────── -->
+    <aside class="form-panel">
+      <h2><span class="icon">📝</span> Your Information</h2>
+
+      <form id="mainForm" novalidate>
+
+        <!-- Personal Info -->
+        <div class="section-label">👤 Personal Details</div>
+
+        <div class="field">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <input type="text" id="name" name="name" placeholder="e.g. Jane Smith" required />
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="jane@example.com" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" />
+          </div>
+        </div>
+
+        <!-- Job Target -->
+        <div class="section-label">🎯 Target Role</div>
+
+        <div class="field">
+          <label for="job_title">Job Title <span class="req">*</span></label>
+          <input type="text" id="job_title" name="job_title" placeholder="e.g. Senior Software Engineer" required />
+        </div>
+
+        <div class="field">
+          <label for="job_description">Job Description <span class="req">*</span></label>
+          <textarea id="job_description" name="job_description" class="tall"
+            placeholder="Paste the full job description here. The more detail, the better your tailored documents will be..." required></textarea>
+        </div>
+
+        <!-- Experience -->
+        <div class="section-label">💼 Work Experience</div>
+
+        <div class="field">
+          <label for="experience">Experience &amp; Background <span class="req">*</span></label>
+          <textarea id="experience" name="experience" class="tall"
+            placeholder="Describe your work history, key projects, and achievements. For example:
+
+• 5 years at Acme Corp as Backend Engineer — built microservices handling 1M+ requests/day, reduced latency by 40%
+• Led team of 4 engineers, shipped payment processing feature that drove $2M revenue
+• 2 years at StartupXYZ — full-stack development, React + Node.js" required></textarea>
+        </div>
+
+        <!-- Skills -->
+        <div class="section-label">🛠 Skills</div>
+
+        <div class="field">
+          <label for="skills">Skills &amp; Technologies <span class="req">*</span></label>
+          <textarea id="skills" name="skills"
+            placeholder="List your technical and soft skills. For example:
+
+Python, JavaScript, TypeScript, React, Node.js, PostgreSQL, AWS, Docker, Kubernetes
+Leadership, Team Management, Agile/Scrum, System Design, Code Review" required></textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btnResume" onclick="generate('resume')">
+            <div class="spinner"></div>
+            <span class="btn-label">📄 Resume</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnCoverLetter" onclick="generate('cover-letter')">
+            <div class="spinner"></div>
+            <span class="btn-label">✉️ Cover Letter</span>
+          </button>
+          <button type="button" class="btn btn-full" id="btnBoth" onclick="generateBoth()">
+            <div class="spinner"></div>
+            <span class="btn-label">⚡ Generate Both</span>
+          </button>
+        </div>
+
+      </form>
+    </aside>
+
+    <!-- ── Output Panel ────────────────────────────────────────────── -->
+    <main class="output-panel">
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="resume" onclick="switchTab('resume')">
+          📄 Resume <span class="tab-badge badge-resume">Document</span>
+        </button>
+        <button class="tab-btn" data-tab="cover" onclick="switchTab('cover')">
+          ✉️ Cover Letter <span class="tab-badge badge-cover">Document</span>
+        </button>
+      </div>
+
+      <!-- Output Content -->
+      <div class="output-content">
+
+        <!-- ── Resume Tab ───────────────────────────────────────── -->
+        <div class="tab-pane active" id="tab-resume">
+
+          <!-- Empty state -->
+          <div class="empty-state" id="resume-empty">
+            <div class="empty-icon">📄</div>
+            <h3>Your Resume Will Appear Here</h3>
+            <p>Fill in your information and click <strong>Resume</strong> or <strong>Generate Both</strong> to create a tailored, ATS-optimized resume.</p>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-state" id="resume-loading">
+            <div class="loading-animation">
+              <div class="loading-ring"></div>
+              <div class="loading-ring"></div>
+              <div class="loading-ring"></div>
+            </div>
+            <h3>Crafting Your Resume…</h3>
+            <p>Claude is tailoring your experience to the job description</p>
+          </div>
+
+          <!-- Error -->
+          <div class="error-state" id="resume-error">
+            <div class="error-box">
+              <span class="error-icon">⚠️</span>
+              <div>
+                <h4>Generation Failed</h4>
+                <p id="resume-error-msg">An unexpected error occurred. Please try again.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="result-area" id="resume-result">
+            <div class="result-toolbar">
+              <div class="result-meta">
+                <span class="result-badge resume">Resume</span>
+                <span class="cache-indicator" id="resume-cache-info">✓ Generated</span>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn-icon" onclick="copyOutput('resume')">
+                  <span id="copy-resume-icon">📋</span>
+                  <span id="copy-resume-text">Copy</span>
+                </button>
+                <button class="btn-icon" onclick="downloadOutput('resume')">
+                  💾 Download
+                </button>
+              </div>
+            </div>
+            <div class="markdown-body" id="resume-output"></div>
+          </div>
+
+        </div>
+
+        <!-- ── Cover Letter Tab ─────────────────────────────────── -->
+        <div class="tab-pane" id="tab-cover">
+
+          <!-- Empty state -->
+          <div class="empty-state" id="cover-empty">
+            <div class="empty-icon">✉️</div>
+            <h3>Your Cover Letter Will Appear Here</h3>
+            <p>Fill in your information and click <strong>Cover Letter</strong> or <strong>Generate Both</strong> to create a compelling, personalized cover letter.</p>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-state" id="cover-loading">
+            <div class="loading-animation">
+              <div class="loading-ring"></div>
+              <div class="loading-ring"></div>
+              <div class="loading-ring"></div>
+            </div>
+            <h3>Writing Your Cover Letter…</h3>
+            <p>Claude is crafting a personalized letter for this opportunity</p>
+          </div>
+
+          <!-- Error -->
+          <div class="error-state" id="cover-error">
+            <div class="error-box">
+              <span class="error-icon">⚠️</span>
+              <div>
+                <h4>Generation Failed</h4>
+                <p id="cover-error-msg">An unexpected error occurred. Please try again.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="result-area" id="cover-result">
+            <div class="result-toolbar">
+              <div class="result-meta">
+                <span class="result-badge cover">Cover Letter</span>
+                <span class="cache-indicator" id="cover-cache-info">✓ Generated</span>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn-icon" onclick="copyOutput('cover')">
+                  <span id="copy-cover-icon">📋</span>
+                  <span id="copy-cover-text">Copy</span>
+                </button>
+                <button class="btn-icon" onclick="downloadOutput('cover')">
+                  💾 Download
+                </button>
+              </div>
+            </div>
+            <div class="markdown-body" id="cover-output"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────
+    const state = {
+      resumeRaw: '',
+      coverRaw: '',
+    };
+
+    // ── Tab Switching ──────────────────────────────────────────────
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      document.getElementById(`tab-${tab === 'resume' ? 'resume' : 'cover'}`).classList.add('active');
+    }
+
+    // ── Form Validation ────────────────────────────────────────────
+    function getFormData() {
+      const f = document.getElementById('mainForm');
+      const data = {
+        name:             f.querySelector('#name').value.trim(),
+        email:            f.querySelector('#email').value.trim(),
+        phone:            f.querySelector('#phone').value.trim(),
+        experience:       f.querySelector('#experience').value.trim(),
+        skills:           f.querySelector('#skills').value.trim(),
+        job_title:        f.querySelector('#job_title').value.trim(),
+        job_description:  f.querySelector('#job_description').value.trim(),
+      };
+
+      const required = ['name', 'email', 'experience', 'skills', 'job_title', 'job_description'];
+      for (const key of required) {
+        if (!data[key]) {
+          showToast(`Please fill in: ${key.replace(/_/g, ' ')}`, 'error');
+          return null;
+        }
+      }
+      return data;
+    }
+
+    // ── Show / Hide states for a document type ─────────────────────
+    function setDocState(type, state) {
+      const prefix = type === 'resume' ? 'resume' : 'cover';
+      const states = ['empty', 'loading', 'error', 'result'];
+      states.forEach(s => {
+        const el = document.getElementById(`${prefix}-${s}`);
+        if (!el) return;
+        if (s === 'loading') {
+          el.classList.toggle('visible', state === 'loading');
+        } else if (s === 'result' || s === 'error') {
+          el.classList.toggle('visible', state === s);
+        } else {
+          // empty
+          el.style.display = state === 'empty' ? 'flex' : 'none';
+        }
+      });
+    }
+
+    // ── Set button loading state ───────────────────────────────────
+    function setBtnLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.classList.toggle('loading', loading);
+    }
+
+    // ── Markdown renderer (lightweight) ───────────────────────────
+    function renderMarkdown(text) {
+      // Escape HTML
+      let html = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Headings
+      html = html
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+      // Bold & italic
+      html = html
+        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+      // Horizontal rule
+      html = html.replace(/^---$/gm, '<hr>');
+
+      // Code inline
+      html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+
+      // Bullet lists
+      html = html.replace(/^[•\-\*] (.+)$/gm, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`);
+
+      // Numbered lists
+      html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+
+      // Paragraphs — wrap consecutive non-tagged lines
+      const lines = html.split('\n');
+      const result = [];
+      let pBuffer = [];
+
+      const flushP = () => {
+        if (pBuffer.length) {
+          const content = pBuffer.join(' ').trim();
+          if (content) result.push(`<p>${content}</p>`);
+          pBuffer = [];
+        }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushP();
+        } else if (/^<(h[1-6]|ul|ol|li|hr|p)/.test(trimmed)) {
+          flushP();
+          result.push(trimmed);
+        } else {
+          pBuffer.push(trimmed);
+        }
+      }
+      flushP();
+
+      return result.join('\n');
+    }
+
+    // ── Core generate function ─────────────────────────────────────
+    async function generate(type) {
+      const data = getFormData();
+      if (!data) return;
+
+      const endpoint = type === 'resume' ? '/generate-resume' : '/generate-cover-letter';
+      const prefix = type === 'resume' ? 'resume' : 'cover';
+      const btnId = type === 'resume' ? 'btnResume' : 'btnCoverLetter';
+
+      // Switch to corresponding tab
+      switchTab(type === 'resume' ? 'resume' : 'cover');
+
+      // Show loading
+      setDocState(prefix, 'loading');
+      setBtnLoading(btnId, true);
+      setBtnLoading('btnBoth', true);
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+          throw new Error(json.detail || `HTTP ${res.status}`);
+        }
+
+        // Store raw text
+        if (type === 'resume') state.resumeRaw = json.content;
+        else state.coverRaw = json.content;
+
+        // Render markdown
+        document.getElementById(`${prefix}-output`).innerHTML = renderMarkdown(json.content);
+
+        // Update cache info
+        const ci = json.cache_info;
+        const cacheEl = document.getElementById(`${prefix}-cache-info`);
+        if (ci && ci.cache_read_tokens > 0) {
+          cacheEl.textContent = `⚡ Cache hit — ${ci.cache_read_tokens.toLocaleString()} tokens from cache`;
+          cacheEl.classList.add('hit');
+        } else if (ci) {
+          cacheEl.textContent = `✓ ${ci.output_tokens.toLocaleString()} tokens generated`;
+          cacheEl.classList.remove('hit');
+        }
+
+        // Show result
+        setDocState(prefix, 'result');
+        showToast(`${type === 'resume' ? 'Resume' : 'Cover letter'} generated!`, 'success');
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById(`${prefix}-error-msg`).textContent = err.message || 'An unexpected error occurred.';
+        setDocState(prefix, 'error');
+        showToast('Generation failed — see error details', 'error');
+      } finally {
+        setBtnLoading(btnId, false);
+        setBtnLoading('btnBoth', false);
+      }
+    }
+
+    // ── Generate both ──────────────────────────────────────────────
+    async function generateBoth() {
+      const data = getFormData();
+      if (!data) return;
+
+      setBtnLoading('btnResume', true);
+      setBtnLoading('btnCoverLetter', true);
+      setBtnLoading('btnBoth', true);
+
+      // Show both tabs as loading immediately
+      setDocState('resume', 'loading');
+      setDocState('cover', 'loading');
+
+      // Run in parallel
+      const [resumeRes, coverRes] = await Promise.allSettled([
+        generateSilent('resume', data),
+        generateSilent('cover-letter', data),
+      ]);
+
+      if (resumeRes.status === 'rejected') {
+        document.getElementById('resume-error-msg').textContent = resumeRes.reason?.message || 'An unexpected error occurred.';
+        setDocState('resume', 'error');
+      }
+
+      if (coverRes.status === 'rejected') {
+        document.getElementById('cover-error-msg').textContent = coverRes.reason?.message || 'An unexpected error occurred.';
+        setDocState('cover', 'error');
+      }
+
+      setBtnLoading('btnResume', false);
+      setBtnLoading('btnCoverLetter', false);
+      setBtnLoading('btnBoth', false);
+
+      if (resumeRes.status === 'fulfilled' && coverRes.status === 'fulfilled') {
+        showToast('Both documents generated!', 'success');
+        switchTab('resume');
+      }
+    }
+
+    // Silent version for use in generateBoth
+    async function generateSilent(type, data) {
+      const endpoint = type === 'resume' ? '/generate-resume' : '/generate-cover-letter';
+      const prefix = type === 'resume' ? 'resume' : 'cover';
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json.detail || `HTTP ${res.status}`);
+      }
+
+      if (type === 'resume') state.resumeRaw = json.content;
+      else state.coverRaw = json.content;
+
+      document.getElementById(`${prefix}-output`).innerHTML = renderMarkdown(json.content);
+
+      const ci = json.cache_info;
+      const cacheEl = document.getElementById(`${prefix}-cache-info`);
+      if (ci && ci.cache_read_tokens > 0) {
+        cacheEl.textContent = `⚡ Cache hit — ${ci.cache_read_tokens.toLocaleString()} tokens from cache`;
+        cacheEl.classList.add('hit');
+      } else if (ci) {
+        cacheEl.textContent = `✓ ${ci.output_tokens.toLocaleString()} tokens generated`;
+        cacheEl.classList.remove('hit');
+      }
+
+      setDocState(prefix, 'result');
+    }
+
+    // ── Copy output ────────────────────────────────────────────────
+    async function copyOutput(type) {
+      const raw = type === 'resume' ? state.resumeRaw : state.coverRaw;
+      if (!raw) return;
+
+      try {
+        await navigator.clipboard.writeText(raw);
+        const iconEl = document.getElementById(`copy-${type}-icon`);
+        const textEl = document.getElementById(`copy-${type}-text`);
+        const btn = iconEl.closest('.btn-icon');
+        iconEl.textContent = '✅';
+        textEl.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          iconEl.textContent = '📋';
+          textEl.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+        showToast('Copied to clipboard!', 'success');
+      } catch {
+        showToast('Could not copy — try selecting the text manually', 'error');
+      }
+    }
+
+    // ── Download output ────────────────────────────────────────────
+    function downloadOutput(type) {
+      const raw = type === 'resume' ? state.resumeRaw : state.coverRaw;
+      if (!raw) return;
+
+      const nameEl = document.getElementById('name');
+      const name = (nameEl.value.trim() || 'document').replace(/\s+/g, '_').toLowerCase();
+      const filename = `${name}_${type === 'resume' ? 'resume' : 'cover_letter'}.md`;
+
+      const blob = new Blob([raw], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Downloaded ${filename}`, 'success');
+    }
+
+    // ── Toast ──────────────────────────────────────────────────────
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+      el.className = `toast ${type}`;
+      void el.offsetWidth; // reflow
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // ── Init: set all states ───────────────────────────────────────
+    setDocState('resume', 'empty');
+    setDocState('cover', 'empty');
+  </script>
+</body>
+</html>
