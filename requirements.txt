@@ -2,3 +2,10 @@ fastapi
 uvicorn[standard]
 anthropic
 python-multipart
+pydantic-settings
+reportlab
+jinja2
+httpx
+pytest
+pytest-asyncio
+ruff
