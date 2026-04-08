@@ -800,12 +800,30 @@ Leadership, Team Management, Agile/Scrum, System Design, Code Review" required><
     <main class="output-panel">
 
       <!-- Tabs -->
-      <div class="tabs">
+      <div class="tabs" style="flex-wrap: wrap;">
         <button class="tab-btn active" data-tab="resume" onclick="switchTab('resume')">
-          📄 Resume <span class="tab-badge badge-resume">Document</span>
+          📄 Resume
         </button>
         <button class="tab-btn" data-tab="cover" onclick="switchTab('cover')">
-          ✉️ Cover Letter <span class="tab-badge badge-cover">Document</span>
+          ✉️ Cover Letter
+        </button>
+        <button class="tab-btn" data-tab="skill" onclick="switchTab('skill')">
+          🎯 Skill Match
+        </button>
+        <button class="tab-btn" data-tab="ats" onclick="switchTab('ats')">
+          ✅ ATS Score
+        </button>
+        <button class="tab-btn" data-tab="job" onclick="switchTab('job')">
+          🔍 Job Analysis
+        </button>
+        <button class="tab-btn" data-tab="interview" onclick="switchTab('interview')">
+          💬 Interview Prep
+        </button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history'); loadHistory();">
+          🗂 History
+        </button>
+        <button class="tab-btn" data-tab="templates" onclick="switchTab('templates'); loadTemplates();">
+          🎨 Templates
         </button>
       </div>
 
@@ -864,6 +882,66 @@ Leadership, Team Management, Agile/Scrum, System Design, Code Review" required><
             <div class="markdown-body" id="resume-output"></div>
           </div>
 
+        </div>
+
+        <!-- ── New Feature Tabs ─────────────────────────────────── -->
+        <div class="tab-pane" id="tab-skill">
+          <div class="markdown-body">
+            <h2>Skill Match Analysis</h2>
+            <p style="color: var(--text-muted); font-size:.85rem;">Uses your <strong>Skills</strong> + <strong>Job Description</strong> from the form. Click below to analyze.</p>
+            <button class="btn btn-primary" style="margin:14px 0;" onclick="runSkillMatch()">
+              <div class="spinner"></div><span class="btn-label">🎯 Run Skill Match</span>
+            </button>
+            <div id="skill-output"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-ats">
+          <div class="markdown-body">
+            <h2>ATS Score</h2>
+            <p style="color: var(--text-muted); font-size:.85rem;">Scores the most recently generated resume against the current job description.</p>
+            <button class="btn btn-primary" style="margin:14px 0;" onclick="runATSScore()">
+              <div class="spinner"></div><span class="btn-label">✅ Score Resume</span>
+            </button>
+            <div id="ats-output"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-job">
+          <div class="markdown-body">
+            <h2>Job Description Analysis</h2>
+            <button class="btn btn-primary" style="margin:14px 0;" onclick="runJobAnalysis()">
+              <div class="spinner"></div><span class="btn-label">🔍 Analyze Job</span>
+            </button>
+            <div id="job-output"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-interview">
+          <div class="markdown-body">
+            <h2>Interview Prep Pack</h2>
+            <p style="color: var(--text-muted); font-size:.85rem;">Generates 10 likely questions + 5 to ask, based on your latest resume + the job description.</p>
+            <button class="btn btn-primary" style="margin:14px 0;" onclick="runInterviewPrep()">
+              <div class="spinner"></div><span class="btn-label">💬 Generate Prep</span>
+            </button>
+            <div id="interview-output"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-history">
+          <div class="markdown-body">
+            <h2>History</h2>
+            <button class="btn btn-secondary" style="margin:14px 0;" onclick="loadHistory()">🔄 Refresh</button>
+            <div id="history-output"><p style="color:var(--text-muted);">No items loaded yet.</p></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-templates">
+          <div class="markdown-body">
+            <h2>Resume Templates</h2>
+            <p style="color: var(--text-muted); font-size:.85rem;">Pick a style — applied on the next Resume generation.</p>
+            <div id="templates-output"></div>
+          </div>
         </div>
 
         <!-- ── Cover Letter Tab ─────────────────────────────────── -->
@@ -938,8 +1016,171 @@ Leadership, Team Management, Agile/Scrum, System Design, Code Review" required><
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-      document.getElementById(`tab-${tab === 'resume' ? 'resume' : 'cover'}`).classList.add('active');
+      const btn = document.querySelector(`[data-tab="${tab}"]`);
+      if (btn) btn.classList.add('active');
+      const pane = document.getElementById(`tab-${tab}`);
+      if (pane) pane.classList.add('active');
+    }
+
+    // Selected resume template
+    state.selectedTemplate = null;
+
+    // ── New feature handlers ──────────────────────────────────────
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[c]);
+    }
+
+    function getJD() {
+      const f = document.getElementById('mainForm');
+      const jd = f.querySelector('#job_description').value.trim();
+      if (!jd) { showToast('Please fill in the Job Description first', 'error'); return null; }
+      return jd;
+    }
+
+    function getSkills() {
+      const f = document.getElementById('mainForm');
+      const s = f.querySelector('#skills').value.trim();
+      if (!s) { showToast('Please fill in your Skills first', 'error'); return null; }
+      return s;
+    }
+
+    async function runSkillMatch() {
+      const jd = getJD(); const skills = getSkills();
+      if (!jd || !skills) return;
+      const out = document.getElementById('skill-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Analyzing…</p>';
+      try {
+        const r = await fetch('/skill-match', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({candidate_skills: skills, job_description: jd})
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || j.detail || 'Failed');
+        out.innerHTML = `
+          <h3>Coverage: ${j.coverage_score}/100</h3>
+          <p>${escapeHtml(j.summary || '')}</p>
+          <h3>Matched Skills</h3><ul>${(j.matched_skills||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          <h3>Missing Skills</h3><ul>${(j.missing_skills||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          <h3>Skills to Highlight</h3><ul>${(j.skills_to_highlight||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          <h3>Required (extracted from JD)</h3><ul>${(j.required_skills||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    async function runATSScore() {
+      const jd = getJD(); if (!jd) return;
+      if (!state.resumeRaw) { showToast('Generate a resume first', 'error'); return; }
+      const out = document.getElementById('ats-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Scoring…</p>';
+      try {
+        const r = await fetch('/ats-score', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({resume_markdown: state.resumeRaw, job_description: jd})
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || j.detail || 'Failed');
+        const crit = (j.criteria||[]).map(c =>
+          `<li><strong>${escapeHtml(c.name)}</strong>: ${c.score}/100 — ${escapeHtml(c.notes||'')}</li>`
+        ).join('');
+        const fixes = (j.fixes||[]).map(f=>`<li>${escapeHtml(f)}</li>`).join('');
+        out.innerHTML = `
+          <h3>Overall: ${j.overall_score}/100 · Keyword match ${j.keyword_match_pct}%</h3>
+          <h3>Criteria</h3><ul>${crit}</ul>
+          <h3>Fixes</h3><ul>${fixes}</ul>`;
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    async function runJobAnalysis() {
+      const jd = getJD(); if (!jd) return;
+      const out = document.getElementById('job-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Analyzing…</p>';
+      try {
+        const r = await fetch('/job-analysis', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({job_description: jd})
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || j.detail || 'Failed');
+        const list = (k) => (j[k]||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+        out.innerHTML = `
+          <h3>Seniority: ${escapeHtml(j.seniority||'')}</h3>
+          <h3>Salary band</h3><p>${escapeHtml(j.salary_band_estimate||'')}</p>
+          <h3>Key Responsibilities</h3><ul>${list('key_responsibilities')}</ul>
+          <h3>Must-have Skills</h3><ul>${list('must_have_skills')}</ul>
+          <h3>Nice-to-have Skills</h3><ul>${list('nice_to_have_skills')}</ul>
+          <h3>Cultural Signals</h3><ul>${list('cultural_signals')}</ul>
+          <h3>Red Flags</h3><ul>${list('red_flags')}</ul>`;
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    async function runInterviewPrep() {
+      const jd = getJD(); if (!jd) return;
+      if (!state.resumeRaw) { showToast('Generate a resume first', 'error'); return; }
+      const out = document.getElementById('interview-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Generating…</p>';
+      try {
+        const r = await fetch('/interview-prep', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({resume: state.resumeRaw, job_description: jd})
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || j.detail || 'Failed');
+        const qs = (j.likely_questions||[]).map((q,i)=>
+          `<li><strong>[${escapeHtml(q.category)}]</strong> ${escapeHtml(q.question)}<br><em>${escapeHtml(q.answer_hint||'')}</em></li>`
+        ).join('');
+        const ask = (j.questions_to_ask||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+        out.innerHTML = `
+          <h3>Likely Questions</h3><ol>${qs}</ol>
+          <h3>Questions To Ask Them</h3><ul>${ask}</ul>`;
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    async function loadHistory() {
+      const out = document.getElementById('history-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Loading…</p>';
+      try {
+        const r = await fetch('/history?limit=50');
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error?.message || j.detail || 'Failed');
+        if (!j.items?.length) { out.innerHTML = '<p style="color:var(--text-muted);">No history yet.</p>'; return; }
+        out.innerHTML = '<ul>' + j.items.map(it => `
+          <li>
+            <strong>[${escapeHtml(it.type)}]</strong>
+            ${escapeHtml(it.name||'')} ${it.job_title?'· '+escapeHtml(it.job_title):''}
+            <br><small style="color:var(--text-muted)">${escapeHtml(it.created_at)} — ${escapeHtml((it.snippet||'').slice(0,140))}</small>
+            <br><button class="btn-icon" onclick="deleteHistory('${escapeHtml(it.type)}', ${it.id})">🗑 Delete</button>
+          </li>`).join('') + '</ul>';
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    async function deleteHistory(type, id) {
+      try {
+        const r = await fetch(`/history/${type}/${id}`, {method:'DELETE'});
+        if (!r.ok) throw new Error('Delete failed');
+        showToast('Deleted', 'success'); loadHistory();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function loadTemplates() {
+      const out = document.getElementById('templates-output');
+      out.innerHTML = '<p style="color:var(--text-muted);">Loading…</p>';
+      try {
+        const r = await fetch('/templates');
+        const j = await r.json();
+        out.innerHTML = j.map(t => `
+          <div style="border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px;">
+            <h3>${escapeHtml(t.label)} ${state.selectedTemplate === t.name ? '✅' : ''}</h3>
+            <p>${escapeHtml(t.description)}</p>
+            <button class="btn-icon" onclick="selectTemplate('${escapeHtml(t.name)}')">Use this</button>
+          </div>`).join('');
+      } catch (e) { out.innerHTML = `<p style="color:var(--error)">${escapeHtml(e.message)}</p>`; }
+    }
+
+    function selectTemplate(name) {
+      state.selectedTemplate = name;
+      showToast(`Template "${name}" selected — applies to next Resume generation`, 'success');
+      loadTemplates();
     }
 
     // ── Form Validation ────────────────────────────────────────────
@@ -1074,7 +1315,7 @@ Leadership, Team Management, Agile/Scrum, System Design, Code Review" required><
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          body: JSON.stringify({...data, template: state.selectedTemplate}),
         });
 
         const json = await res.json();
