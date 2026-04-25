@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import threading
 import time
-from typing import Dict, Tuple
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -25,10 +24,10 @@ class TokenBucket:
         self.capacity = max(1, capacity)
         self.period = period_seconds
         self.refill_rate = self.capacity / self.period  # tokens/sec
-        self._buckets: Dict[str, Tuple[float, float]] = {}
+        self._buckets: dict[str, tuple[float, float]] = {}
         self._lock = threading.Lock()
 
-    def allow(self, key: str) -> Tuple[bool, float]:
+    def allow(self, key: str) -> tuple[bool, float]:
         """
         Try to consume one token for `key`. Returns (allowed, retry_after_seconds).
         """

@@ -12,10 +12,9 @@ import json
 import logging
 import sys
 import time
-from typing import Any, Dict, Optional
+from typing import Any
 
 from config import settings
-
 
 # Rough USD pricing per 1M tokens for cost estimation. These are heuristics
 # only; pricing varies by model and tier. Update as needed.
@@ -31,7 +30,7 @@ class JSONFormatter(logging.Formatter):
     """Format log records as a single JSON line."""
 
     def format(self, record: logging.LogRecord) -> str:
-        payload: Dict[str, Any] = {
+        payload: dict[str, Any] = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(record.created)),
             "level": record.levelname,
             "logger": record.name,
@@ -103,7 +102,7 @@ def log_request(
     path: str,
     status: int,
     duration_ms: float,
-    client_ip: Optional[str] = None,
+    client_ip: str | None = None,
     **extra: Any,
 ) -> None:
     """Emit a structured access-log record."""

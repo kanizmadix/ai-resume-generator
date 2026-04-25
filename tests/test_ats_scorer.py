@@ -6,7 +6,6 @@ import json
 
 from ats_scorer import score_ats
 
-
 SAMPLE_PAYLOAD = json.dumps(
     {
         "overall_score": 78,

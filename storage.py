@@ -14,9 +14,9 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any
 
 from config import settings
 from logger import get_logger
@@ -27,7 +27,7 @@ _lock = threading.Lock()
 _initialized_paths: set = set()
 
 
-def _connect(db_path: Optional[str] = None) -> sqlite3.Connection:
+def _connect(db_path: str | None = None) -> sqlite3.Connection:
     path = db_path or settings.sqlite_path
     conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
     conn.row_factory = sqlite3.Row
@@ -37,7 +37,7 @@ def _connect(db_path: Optional[str] = None) -> sqlite3.Connection:
 
 
 @contextmanager
-def get_conn(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
+def get_conn(db_path: str | None = None) -> Iterator[sqlite3.Connection]:
     """Yield a connection, ensuring schema is initialized."""
     init_db(db_path)
     conn = _connect(db_path)
@@ -47,7 +47,7 @@ def get_conn(db_path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db(db_path: Optional[str] = None) -> None:
+def init_db(db_path: str | None = None) -> None:
     """Create all tables idempotently."""
     path = db_path or settings.sqlite_path
     with _lock:
@@ -117,10 +117,10 @@ def save_resume(
     name: str,
     job_title: str,
     content: str,
-    template: Optional[str] = None,
+    template: str | None = None,
     input_tokens: int = 0,
     output_tokens: int = 0,
-    db_path: Optional[str] = None,
+    db_path: str | None = None,
 ) -> int:
     with get_conn(db_path) as conn:
         cur = conn.execute(
@@ -135,10 +135,10 @@ def save_cover_letter(
     name: str,
     job_title: str,
     content: str,
-    variant: Optional[str] = None,
+    variant: str | None = None,
     input_tokens: int = 0,
     output_tokens: int = 0,
-    db_path: Optional[str] = None,
+    db_path: str | None = None,
 ) -> int:
     with get_conn(db_path) as conn:
         cur = conn.execute(
@@ -152,8 +152,8 @@ def save_cover_letter(
 def save_skill_match(
     candidate_skills: str,
     job_description: str,
-    result: Dict[str, Any],
-    db_path: Optional[str] = None,
+    result: dict[str, Any],
+    db_path: str | None = None,
 ) -> int:
     with get_conn(db_path) as conn:
         cur = conn.execute(
@@ -165,9 +165,9 @@ def save_skill_match(
 
 
 def save_interview_prep(
-    job_title: Optional[str],
-    result: Dict[str, Any],
-    db_path: Optional[str] = None,
+    job_title: str | None,
+    result: dict[str, Any],
+    db_path: str | None = None,
 ) -> int:
     with get_conn(db_path) as conn:
         cur = conn.execute(
@@ -180,8 +180,8 @@ def save_interview_prep(
 
 def save_job_analysis(
     job_description: str,
-    result: Dict[str, Any],
-    db_path: Optional[str] = None,
+    result: dict[str, Any],
+    db_path: str | None = None,
 ) -> int:
     with get_conn(db_path) as conn:
         cur = conn.execute(
@@ -204,7 +204,7 @@ TYPE_TABLE_MAP = {
 }
 
 
-def _row_to_history(rtype: str, row: sqlite3.Row) -> Dict[str, Any]:
+def _row_to_history(rtype: str, row: sqlite3.Row) -> dict[str, Any]:
     d = dict(row)
     name = d.get("name")
     job_title = d.get("job_title")
@@ -223,10 +223,10 @@ def _row_to_history(rtype: str, row: sqlite3.Row) -> Dict[str, Any]:
 def list_history(
     limit: int = 50,
     offset: int = 0,
-    db_path: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    db_path: str | None = None,
+) -> list[dict[str, Any]]:
     """List recent records across all tables, newest first."""
-    items: List[Dict[str, Any]] = []
+    items: list[dict[str, Any]] = []
     with get_conn(db_path) as conn:
         for rtype, table in TYPE_TABLE_MAP.items():
             cols = "id, created_at"
@@ -245,8 +245,8 @@ def list_history(
 def get_record(
     record_type: str,
     record_id: int,
-    db_path: Optional[str] = None,
-) -> Optional[Dict[str, Any]]:
+    db_path: str | None = None,
+) -> dict[str, Any] | None:
     table = TYPE_TABLE_MAP.get(record_type)
     if not table:
         return None
@@ -268,7 +268,7 @@ def get_record(
 def delete_record(
     record_type: str,
     record_id: int,
-    db_path: Optional[str] = None,
+    db_path: str | None = None,
 ) -> bool:
     table = TYPE_TABLE_MAP.get(record_type)
     if not table:
@@ -281,11 +281,11 @@ def delete_record(
 def search_by_keyword(
     keyword: str,
     limit: int = 50,
-    db_path: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    db_path: str | None = None,
+) -> list[dict[str, Any]]:
     """Naive LIKE search across resumes + cover_letters content."""
     pat = f"%{keyword}%"
-    items: List[Dict[str, Any]] = []
+    items: list[dict[str, Any]] = []
     with get_conn(db_path) as conn:
         for rtype, table in (("resume", "resumes"), ("cover_letter", "cover_letters")):
             rows = conn.execute(
@@ -300,7 +300,7 @@ def search_by_keyword(
     return items[:limit]
 
 
-def db_health(db_path: Optional[str] = None) -> bool:
+def db_health(db_path: str | None = None) -> bool:
     """Return True if the DB is reachable and tables exist."""
     try:
         with get_conn(db_path) as conn:

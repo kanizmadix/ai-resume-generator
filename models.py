@@ -5,9 +5,8 @@ Pydantic v2 models for requests, responses and stored records.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -21,7 +20,7 @@ class GenerateRequest(BaseModel):
     skills: str = Field(..., min_length=1)
     job_title: str = Field(..., min_length=1, max_length=300)
     job_description: str = Field(..., min_length=1)
-    template: Optional[str] = Field(
+    template: str | None = Field(
         default=None,
         description="Optional template name (modern, classic, technical, executive).",
     )
@@ -38,7 +37,7 @@ class GenerateResponse(BaseModel):
     success: bool = True
     content: str
     cache_info: CacheInfo
-    record_id: Optional[int] = None
+    record_id: int | None = None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -47,14 +46,14 @@ class GenerateResponse(BaseModel):
 class _BaseRecord(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: Optional[int] = None
-    created_at: Optional[datetime] = None
+    id: int | None = None
+    created_at: datetime | None = None
 
 
 class ResumeRecord(_BaseRecord):
     name: str
     job_title: str
-    template: Optional[str] = None
+    template: str | None = None
     content: str
     input_tokens: int = 0
     output_tokens: int = 0
@@ -63,7 +62,7 @@ class ResumeRecord(_BaseRecord):
 class CoverLetterRecord(_BaseRecord):
     name: str
     job_title: str
-    variant: Optional[str] = None
+    variant: str | None = None
     content: str
     input_tokens: int = 0
     output_tokens: int = 0
@@ -79,10 +78,10 @@ class SkillMatchRequest(BaseModel):
 
 class SkillMatchResult(BaseModel):
     coverage_score: int = Field(..., ge=0, le=100)
-    matched_skills: List[str] = Field(default_factory=list)
-    missing_skills: List[str] = Field(default_factory=list)
-    skills_to_highlight: List[str] = Field(default_factory=list)
-    required_skills: List[str] = Field(default_factory=list)
+    matched_skills: list[str] = Field(default_factory=list)
+    missing_skills: list[str] = Field(default_factory=list)
+    skills_to_highlight: list[str] = Field(default_factory=list)
+    required_skills: list[str] = Field(default_factory=list)
     summary: str = ""
 
 
@@ -101,8 +100,8 @@ class InterviewQuestion(BaseModel):
 
 
 class InterviewPrepResult(BaseModel):
-    likely_questions: List[InterviewQuestion] = Field(default_factory=list)
-    questions_to_ask: List[str] = Field(default_factory=list)
+    likely_questions: list[InterviewQuestion] = Field(default_factory=list)
+    questions_to_ask: list[str] = Field(default_factory=list)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -114,12 +113,12 @@ class JobAnalysisRequest(BaseModel):
 
 class JobAnalysisResult(BaseModel):
     seniority: str = ""
-    key_responsibilities: List[str] = Field(default_factory=list)
-    must_have_skills: List[str] = Field(default_factory=list)
-    nice_to_have_skills: List[str] = Field(default_factory=list)
-    red_flags: List[str] = Field(default_factory=list)
+    key_responsibilities: list[str] = Field(default_factory=list)
+    must_have_skills: list[str] = Field(default_factory=list)
+    nice_to_have_skills: list[str] = Field(default_factory=list)
+    red_flags: list[str] = Field(default_factory=list)
     salary_band_estimate: str = ""
-    cultural_signals: List[str] = Field(default_factory=list)
+    cultural_signals: list[str] = Field(default_factory=list)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -138,9 +137,9 @@ class ATSCriterion(BaseModel):
 
 class ATSScoreResult(BaseModel):
     overall_score: int = Field(..., ge=0, le=100)
-    criteria: List[ATSCriterion] = Field(default_factory=list)
+    criteria: list[ATSCriterion] = Field(default_factory=list)
     keyword_match_pct: int = Field(default=0, ge=0, le=100)
-    fixes: List[str] = Field(default_factory=list)
+    fixes: list[str] = Field(default_factory=list)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -156,7 +155,7 @@ class CoverLetterVariant(BaseModel):
 
 
 class CoverLetterVariantsResult(BaseModel):
-    variants: List[CoverLetterVariant] = Field(default_factory=list)
+    variants: list[CoverLetterVariant] = Field(default_factory=list)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -165,8 +164,8 @@ class CoverLetterVariantsResult(BaseModel):
 class HistoryItem(BaseModel):
     id: int
     type: str  # resume / cover_letter / skill_match / interview_prep / job_analysis
-    name: Optional[str] = None
-    job_title: Optional[str] = None
+    name: str | None = None
+    job_title: str | None = None
     snippet: str = ""
     created_at: datetime
 

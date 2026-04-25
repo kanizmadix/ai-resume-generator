@@ -7,10 +7,7 @@ Used in addition to the core RESUME_SYSTEM_PROMPT.
 
 from __future__ import annotations
 
-from typing import Dict, List
-
 from models import TemplateInfo
-
 
 TEMPLATE_MODERN = """STYLE: MODERN
 - Use a crisp, contemporary tone with active voice and direct claims.
@@ -41,7 +38,7 @@ TEMPLATE_EXECUTIVE = """STYLE: EXECUTIVE
 - De-emphasize tactical work; emphasize strategy, leadership, and outcomes."""
 
 
-_TEMPLATES: Dict[str, str] = {
+_TEMPLATES: dict[str, str] = {
     "modern": TEMPLATE_MODERN,
     "classic": TEMPLATE_CLASSIC,
     "technical": TEMPLATE_TECHNICAL,
@@ -49,7 +46,7 @@ _TEMPLATES: Dict[str, str] = {
 }
 
 
-_TEMPLATE_META: List[TemplateInfo] = [
+_TEMPLATE_META: list[TemplateInfo] = [
     TemplateInfo(
         name="modern",
         label="Modern",
@@ -80,6 +77,6 @@ def get_template(name: str) -> str:
     return _TEMPLATES.get(name.lower().strip(), "")
 
 
-def list_templates() -> List[TemplateInfo]:
+def list_templates() -> list[TemplateInfo]:
     """Return template metadata for the UI."""
     return list(_TEMPLATE_META)

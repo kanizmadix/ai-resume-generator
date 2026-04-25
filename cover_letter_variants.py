@@ -5,7 +5,6 @@ Cover letter variants: produce N styled versions (formal / conversational / enth
 from __future__ import annotations
 
 import time
-from typing import Dict, List
 
 import anthropic
 
@@ -18,7 +17,7 @@ from prompts import COVER_LETTER_SYSTEM_PROMPT
 logger = get_logger(__name__)
 
 
-STYLE_INSTRUCTIONS: Dict[str, str] = {
+STYLE_INSTRUCTIONS: dict[str, str] = {
     "formal": (
         "Write in a formal, polished register. Address the hiring manager respectfully. "
         "Avoid contractions. Emphasize credentials, scope of impact, and disciplined execution."
@@ -78,7 +77,7 @@ Write the complete cover letter in 3-4 paragraphs. Output the letter only — no
 
 
 def generate_variants(
-    base_inputs: Dict[str, str],
+    base_inputs: dict[str, str],
     num_variants: int = 3,
     client: anthropic.Anthropic | None = None,
 ) -> CoverLetterVariantsResult:
@@ -87,7 +86,7 @@ def generate_variants(
     num_variants = max(1, min(num_variants, len(_STYLE_ORDER)))
     styles = _STYLE_ORDER[:num_variants]
 
-    variants: List[CoverLetterVariant] = []
+    variants: list[CoverLetterVariant] = []
     for style in styles:
         user_content = _build_user_content(style=style, **base_inputs)
         t0 = time.perf_counter()

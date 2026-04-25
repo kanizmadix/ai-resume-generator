@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import anthropic
 from fastapi import FastAPI, HTTPException, Path, Query, Request
@@ -23,7 +23,6 @@ from ats_scorer import score_ats
 from config import settings
 from cover_letter_variants import generate_variants
 from exceptions import (
-    ResumeGenerationError,
     register_exception_handlers,
 )
 from interview_prep import generate_interview_prep
@@ -66,7 +65,6 @@ from storage import (
     save_skill_match,
 )
 from templates_library import get_template, list_templates
-
 
 logger = get_logger("resume_generator")
 
@@ -240,9 +238,9 @@ async def generate_resume(payload: GenerateRequest):
     except HTTPException:
         raise
     except anthropic.APIError as exc:
-        raise _handle_anthropic_error(exc)
+        raise _handle_anthropic_error(exc) from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail=f"Unexpected error: {exc}") from exc
 
 
 @app.post("/generate-cover-letter")
@@ -297,9 +295,9 @@ async def generate_cover_letter(payload: GenerateRequest):
     except HTTPException:
         raise
     except anthropic.APIError as exc:
-        raise _handle_anthropic_error(exc)
+        raise _handle_anthropic_error(exc) from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail=f"Unexpected error: {exc}") from exc
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -441,7 +439,7 @@ async def health():
         version=settings.APP_VERSION,
         db_ok=db_health(),
         claude_configured=bool(settings.ANTHROPIC_API_KEY or os.environ.get("ANTHROPIC_API_KEY")),
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 

@@ -8,7 +8,6 @@ so the app can boot for local development without a populated .env file.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import List
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -39,7 +38,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = Field(default="INFO")
 
     # CORS — comma-separated list in env
-    CORS_ORIGINS: List[str] = Field(default_factory=lambda: ["*"])
+    CORS_ORIGINS: list[str] = Field(default_factory=lambda: ["*"])
 
     # Rate limiting
     RATE_LIMIT_PER_MINUTE: int = Field(default=60, ge=1, le=10000)

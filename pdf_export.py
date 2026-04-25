@@ -13,7 +13,6 @@ Supports:
 from __future__ import annotations
 
 import re
-from typing import List
 
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import LETTER
@@ -136,7 +135,7 @@ def render_resume_pdf(markdown_text: str, output_path: str) -> str:
         title="Resume",
     )
 
-    flow: List = []
+    flow: list = []
     lines = markdown_text.splitlines()
     i = 0
     while i < len(lines):
