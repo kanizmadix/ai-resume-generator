@@ -11,3 +11,8 @@ dist/
 build/
 .pytest_cache/
 .ruff_cache/
+
+# local test-run artifacts
+resume_generator.db
+resume_generator.db-shm
+resume_generator.db-wal
