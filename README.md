@@ -38,3 +38,9 @@ uvicorn main:app --reload --port 8000
 - **Backend:** FastAPI + Python 3.11+
 - **AI:** Anthropic Claude claude-sonnet-4-6 with prompt caching
 - **Frontend:** Vanilla HTML/CSS/JS (dark theme, zero build step)
+
+## Live Project Guide
+
+Explore the architecture, implemented features, API surface, stack and verified local setup steps at **https://kanizmadix.github.io/ai-resume-generator/**.
+
+The hosted page is a static project overview. To use the generator, clone this repository and run the FastAPI application with your own `ANTHROPIC_API_KEY`; no private key is embedded in the hosted page.
