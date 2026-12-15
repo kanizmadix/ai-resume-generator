@@ -8,15 +8,16 @@ cover letter variants, PDF export, history, templates, and health.
 
 from __future__ import annotations
 
+import io
 import os
-import tempfile
 import time
 from datetime import UTC, datetime
+from urllib.parse import quote
 
 import anthropic
 from fastapi import FastAPI, HTTPException, Path, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from ats_scorer import score_ats
@@ -388,10 +389,14 @@ async def export_pdf_endpoint(request: Request):
     if not filename_hint.lower().endswith(".pdf"):
         filename_hint += ".pdf"
 
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".pdf")
-    tmp.close()
-    render_resume_pdf(markdown, tmp.name)
-    return FileResponse(tmp.name, media_type="application/pdf", filename=filename_hint)
+    with io.BytesIO() as output:
+        render_resume_pdf(markdown, output)
+        filename = quote(filename_hint, safe="")
+        return Response(
+            output.getvalue(),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{filename}"},
+        )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
