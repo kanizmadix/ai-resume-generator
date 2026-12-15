@@ -13,6 +13,7 @@ Supports:
 from __future__ import annotations
 
 import re
+from typing import BinaryIO
 
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import LETTER
@@ -119,7 +120,7 @@ def _strip_numbered(line: str) -> str:
     return re.sub(r"^\s*\d+\.\s+", "", line)
 
 
-def render_resume_pdf(markdown_text: str, output_path: str) -> str:
+def render_resume_pdf(markdown_text: str, output_path: str | BinaryIO) -> str | BinaryIO:
     """
     Render markdown to a clean single-column PDF.
     Returns the output_path on success.

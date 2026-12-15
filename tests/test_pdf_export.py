@@ -23,3 +23,22 @@ def test_render_handles_numbered_lists(tmp_path):
     out = tmp_path / "n.pdf"
     render_resume_pdf(md, str(out))
     assert os.path.getsize(out) > 500
+
+
+def test_pdf_route_returns_attachment_without_a_tempfile(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import main
+
+    def render(markdown, output):
+        assert markdown == "# Sample résumé"
+        output.write(b"%PDF-1.4")
+
+    monkeypatch.setattr(main, "render_resume_pdf", render)
+    response = TestClient(main.app).post(
+        "/export-pdf", json={"resume_markdown": "# Sample résumé", "filename": "Résumé"}
+    )
+    assert response.status_code == 200
+    assert response.content == b"%PDF-1.4"
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"] == "attachment; filename*=UTF-8''R%C3%A9sum%C3%A9.pdf"
