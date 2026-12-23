@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import os
 import time
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from urllib.parse import quote
 
@@ -69,7 +70,23 @@ from templates_library import get_template, list_templates
 
 logger = get_logger("resume_generator")
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    logger.info(
+        "app started",
+        extra={
+            "event": "startup",
+            "version": settings.APP_VERSION,
+            "model": settings.MODEL,
+        },
+    )
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Resume & Cover Letter Generator",
     version=settings.APP_VERSION,
     description="AI-powered resume, cover letter, ATS scoring, interview prep and more.",
@@ -91,22 +108,6 @@ app.add_middleware(RateLimitMiddleware)
 
 # Exception handlers
 register_exception_handlers(app)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Startup: ensure DB
-# ─────────────────────────────────────────────────────────────────────────────
-@app.on_event("startup")
-def _on_startup() -> None:
-    init_db()
-    logger.info(
-        "app started",
-        extra={
-            "event": "startup",
-            "version": settings.APP_VERSION,
-            "model": settings.MODEL,
-        },
-    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
